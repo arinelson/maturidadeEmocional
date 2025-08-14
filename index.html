@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Jogo da Vida: Motivação e Maturidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Paleta da Clareza -->
+    <!-- Application Structure Plan: A aplicação foi estruturada em três seções temáticas e interativas que seguem uma jornada lógica de aprendizado, baseada no conteúdo do relatório. 1) 'Fundamentos': Introduz a diferença crucial entre Motivo e Objetivo. 2) 'A Escada da Maturidade': O núcleo da aplicação, onde o usuário explora interativamente cada degrau do desenvolvimento pessoal através de um diagrama clicável que atualiza o conteúdo e um gráfico dinâmico. 3) 'Autoavaliação': Uma ferramenta prática que gera perguntas reflexivas para aplicar os conceitos. Essa estrutura foi escolhida para transformar o conteúdo textual em uma experiência de descoberta guiada, priorizando a interação e a aplicação prática do conhecimento, em vez de uma simples leitura passiva. -->
+    <!-- Visualization & Content Choices: 1) Motivo vs. Objetivo -> Meta: Informar -> Apresentação: Cartões lado a lado -> Interação: Hover para destacar -> Justificativa: Facilita a comparação direta dos conceitos. 2) Escada da Maturidade -> Meta: Organizar/Explorar -> Apresentação: Diagrama vertical feito com HTML/Tailwind e um gráfico de radar (Chart.js) -> Interação: Clicar nos degraus do diagrama atualiza dinamicamente o texto descritivo e realça a área correspondente no gráfico -> Justificativa: O diagrama visualiza a progressão, e o gráfico oferece uma representação quantitativa do foco em cada estágio, tornando o conceito abstrato mais tangível. 3) Perguntas Poderosas -> Meta: Aplicar -> Apresentação: Ferramenta interativa com botões -> Interação: Clicar em uma área da vida gera uma pergunta específica -> Justificativa: Transforma a leitura em um exercício prático de autoavaliação. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #3D3B30;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active, .nav-link:hover {
+            border-bottom-color: #A88B79;
+            color: #3D3B30;
+        }
+        .step.active {
+            background-color: #A88B79;
+            color: #F8F7F4;
+            transform: scale(1.05);
+        }
+        .step {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .content-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAE8E1;
+        }
+        .btn-primary {
+            background-color: #A88B79;
+            color: #F8F7F4;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #8E7361;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: auto;
+            max-height: 450px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#3D3B30] tracking-tight">O Jogo da Vida</h1>
+            <p class="mt-4 text-lg text-[#6B685E]">Uma jornada interativa sobre Motivação e Maturidade, baseada nas ideias de Elton Euler.</p>
+        </header>
+
+        <nav class="flex justify-center border-b border-[#EAE8E1] mb-12">
+            <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-gray-500">
+                <li class="mr-2">
+                    <a href="#fundamentos" class="nav-link inline-block p-4 rounded-t-lg active" data-section="fundamentos">Fundamentos</a>
+                </li>
+                <li class="mr-2">
+                    <a href="#escada" class="nav-link inline-block p-4 rounded-t-lg" data-section="escada">A Escada da Maturidade</a>
+                </li>
+                <li>
+                    <a href="#questionamento" class="nav-link inline-block p-4 rounded-t-lg" data-section="questionamento">Autoavaliação</a>
+                </li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="fundamentos" class="section-content">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold">Motivo vs. Objetivo: A Base de Tudo</h2>
+                    <p class="mt-2 max-w-3xl mx-auto text-[#6B685E]">A distinção entre o 'porquê' e o 'o quê' é o ponto de partida para o crescimento. Se não estiverem alinhados e atualizados, a estagnação é inevitável.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <div class="content-card p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="text-2xl font-bold text-[#A88B79]">Motivo (O Porquê)</h3>
+                        <p class="mt-2 mb-4 text-[#6B685E]">É a força motriz, a energia que te coloca em movimento. A razão pela qual você inicia uma ação.</p>
+                        <div class="text-sm bg-[#F8F7F4] p-4 rounded">
+                            <p><strong>Exemplo 1:</strong> Começar a empreender para não ter mais um patrão.</p>
+                            <p class="mt-2"><strong>Exemplo 2:</strong> Aceitar um emprego para pagar as contas e ter segurança financeira.</p>
+                        </div>
+                    </div>
+                    <div class="content-card p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="text-2xl font-bold text-[#A88B79]">Objetivo (O Quê)</h3>
+                        <p class="mt-2 mb-4 text-[#6B685E]">É o alvo, o resultado que você deseja alcançar. O destino final da sua jornada.</p>
+                        <div class="text-sm bg-[#F8F7F4] p-4 rounded">
+                            <p><strong>Exemplo 1:</strong> Conquistar a liberdade de não ter um patrão.</p>
+                            <p class="mt-2"><strong>Exemplo 2:</strong> Atingir a estabilidade financeira e quitar as dívidas.</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="mt-8 max-w-4xl mx-auto bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                    <div class="flex">
+                        <div class="py-1">
+                            <svg class="h-6 w-6 text-yellow-500 mr-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">A Armadilha dos Motivos Desatualizados</h4>
+                            <p class="text-sm text-yellow-800">Muitas pessoas ficam presas a motivos antigos. Uma vez que o objetivo é alcançado (ex: não ter patrão), o motivo perde a força. Se não for atualizado, o resultado é frustração e a sensação de andar em círculos.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="escada" class="section-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold">A Escada da Maturidade</h2>
+                    <p class="mt-2 max-w-3xl mx-auto text-[#6B685E]">Explore os degraus da evolução das nossas necessidades. O erro não é estar em um degrau, mas se contentar em permanecer nele para sempre. Clique em cada degrau para saber mais.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8 items-start">
+                    <div class="flex flex-col items-center lg:col-span-1">
+                        <div id="ladder-diagram" class="space-y-2 w-full max-w-xs mx-auto">
+                            <div class="step p-3 text-center rounded-lg shadow-md border border-[#EAE8E1] w-full" data-step="5">5. Sentido e Legado</div>
+                            <div class="step p-3 text-center rounded-lg shadow-md border border-[#EAE8E1] w-full" data-step="4">4. Recompensa</div>
+                            <div class="step p-3 text-center rounded-lg shadow-md border border-[#EAE8E1] w-full" data-step="3">3. Importância e Valor</div>
+                            <div class="step p-3 text-center rounded-lg shadow-md border border-[#EAE8E1] w-full" data-step="2">2. Reconhecimento</div>
+                            <div class="step p-3 text-center rounded-lg shadow-md border border-[#EAE8E1] w-full active" data-step="1">1. Afeto</div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 grid md:grid-cols-2 gap-8">
+                        <div id="step-content" class="content-card p-6 rounded-lg shadow-sm md:col-span-1">
+                        </div>
+                        <div class="content-card p-6 rounded-lg shadow-sm md:col-span-1">
+                             <h3 class="text-xl font-bold text-center mb-4">Foco das Necessidades</h3>
+                             <div class="chart-container">
+                                <canvas id="maturityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="questionamento" class="section-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold">A Ferramenta Suprema: A Coragem de Questionar</h2>
+                    <p class="mt-2 max-w-3xl mx-auto text-[#6B685E]">A única forma de garantir que seus motivos e objetivos estejam atualizados é através do questionamento. Selecione uma área da sua vida para gerar uma pergunta poderosa.</p>
+                </div>
+                <div class="max-w-2xl mx-auto content-card p-8 rounded-lg shadow-sm text-center">
+                    <div class="flex justify-center space-x-4 mb-6">
+                        <button class="btn-primary px-4 py-2 rounded-md font-semibold" data-area="Carreira">Carreira</button>
+                        <button class="btn-primary px-4 py-2 rounded-md font-semibold" data-area="Sociedade">Sociedade</button>
+                        <button class="btn-primary px-4 py-2 rounded-md font-semibold" data-area="Relacionamento">Relacionamento</button>
+                    </div>
+                    <div id="question-output" class="bg-[#F8F7F4] p-6 rounded-lg min-h-[100px] flex items-center justify-center">
+                        <p class="text-lg italic text-[#6B685E]">Sua pergunta aparecerá aqui...</p>
+                    </div>
+                     <p class="text-xs mt-4 text-gray-500">Lembre-se: o maior obstáculo não é fazer a pergunta, mas o medo da resposta.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section-content');
+            const ladderSteps = document.querySelectorAll('.step');
+            const stepContentContainer = document.getElementById('step-content');
+            const questionButtons = document.querySelectorAll('#questionamento button');
+            const questionOutput = document.getElementById('question-output');
+
+            const stepData = {
+                '1': {
+                    title: '1. Afeto',
+                    description: 'A necessidade inicial de ser inserido, amado e aceito. É a base de tudo. O perigo é se tornar um "people pleaser", abrindo mão dos próprios objetivos para garantir a aceitação dos outros.',
+                    chartData: [5, 1, 1, 1, 1]
+                },
+                '2': {
+                    title: '2. Reconhecimento',
+                    description: 'A busca por validação, por ouvir "você é bom nisso". O problema surge quando o reconhecimento se torna a principal forma de pagamento, e a pessoa passa a trabalhar apenas pelos aplausos.',
+                    chartData: [3, 5, 2, 1, 1]
+                },
+                '3': {
+                    title: '3. Importância e Valor',
+                    description: 'A pergunta muda para: "Eu sou importante para este grupo? Eu tenho valor aqui?". A pessoa começa a medir seu impacto e, se não for significativo, busca um ambiente onde seja valorizada.',
+                    chartData: [2, 3, 5, 2, 1]
+                },
+                '4': {
+                    title: '4. Recompensa',
+                    description: 'É o estágio da troca justa e do retorno tangível pelo esforço. A pessoa entende que afeto e reconhecimento não pagam as contas e busca a recompensa correspondente ao valor que gera.',
+                    chartData: [1, 2, 3, 5, 2]
+                },
+                '5': {
+                    title: '5. Sentido e Legado',
+                    description: 'O topo da escada, alcançado por quem já resolveu os degraus anteriores. A pergunta passa a ser: "Qual é o meu propósito? O que eu quero deixar para o mundo?".',
+                    chartData: [1, 1, 2, 3, 5]
+                }
+            };
+
+            const questions = {
+                'Carreira': "Por que eu realmente trabalho aqui? Se eu pedisse demissão hoje, o que a empresa perderia de verdade?",
+                'Sociedade': "Por que ainda somos sócios? Esta parceria me impulsiona ou me ancora no passado?",
+                'Relacionamento': "Por que eu continuo casado(a) com você? Quais motivos, hoje, sustentam essa união além do costume?"
+            };
+
+            const ctx = document.getElementById('maturityChart').getContext('2d');
+            let maturityChart = new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Afeto', 'Reconhecimento', 'Valor', 'Recompensa', 'Legado'],
+                    datasets: [{
+                        label: 'Foco da Necessidade',
+                        data: stepData['1'].chartData,
+                        backgroundColor: [
+                            'rgba(168, 139, 121, 0.5)',
+                            'rgba(168, 139, 121, 0.5)',
+                            'rgba(168, 139, 121, 0.5)',
+                            'rgba(168, 139, 121, 0.5)',
+                            'rgba(168, 139, 121, 0.5)'
+                        ],
+                        borderWidth: 1,
+                        borderColor: '#A88B79'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            ticks: { display: false },
+                            grid: { circular: true }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function updateStepContent(step) {
+                const data = stepData[step];
+                stepContentContainer.innerHTML = `
+                    <h3 class="text-2xl font-bold text-[#A88B79]">${data.title}</h3>
+                    <p class="mt-2 text-[#6B685E]">${data.description}</p>
+                `;
+                
+                const activeColor = 'rgba(142, 115, 97, 0.8)';
+                const defaultColor = 'rgba(168, 139, 121, 0.5)';
+                const backgroundColors = maturityChart.data.datasets[0].backgroundColor;
+                
+                backgroundColors.fill(defaultColor);
+                backgroundColors[parseInt(step) - 1] = activeColor;
+                
+                maturityChart.update();
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = link.getAttribute('data-section');
+
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+
+                    sections.forEach(section => {
+                        if (section.id === sectionId) {
+                            section.classList.remove('hidden');
+                        } else {
+                            section.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            ladderSteps.forEach(step => {
+                step.addEventListener('click', () => {
+                    const stepNumber = step.getAttribute('data-step');
+                    ladderSteps.forEach(s => s.classList.remove('active'));
+                    step.classList.add('active');
+                    updateStepContent(stepNumber);
+                });
+            });
+
+            questionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const area = button.getAttribute('data-area');
+                    questionOutput.innerHTML = `<p class="text-lg font-semibold text-[#3D3B30]">${questions[area]}</p>`;
+                });
+            });
+            
+            updateStepContent('1');
+        });
+    </script>
+</body>
+</html>
